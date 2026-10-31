@@ -61,13 +61,14 @@ class _SettingsPageState extends State<SettingsPage> {
 
   DropdownMenuItem<int> mediaDeviceItem(MediaDevice dvc) {
     return DropdownMenuItem<int>(value: dvc.index, child:
-       Text(dvc.name, style:Theme.of(context).textTheme.bodyMedium, )
+      Text(dvc.name, overflow: TextOverflow.ellipsis, style:Theme.of(context).textTheme.bodyMedium)
     );
   }
 
   Widget _buildMediaDevicesDropDown(String labelText, List<MediaDevice> dvcList, int selIndex, OnChangedCallback onChanged) {
     return ButtonTheme(alignedDropdown: true, child:
       DropdownButtonFormField<int>(
+        isExpanded: true,
         decoration: InputDecoration(
           border: const UnderlineInputBorder(),
           labelText: labelText,

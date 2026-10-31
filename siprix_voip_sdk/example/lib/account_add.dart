@@ -470,7 +470,7 @@ class AccountPageState extends State<AccountPage> {
     if (form == null || !form.validate() ||
        !Codec.validateSel(_videoCodecsList) ||
        !Codec.validateSel(_audioCodecsList)) {
-      return; 
+      return;
     }
 
     _account.aCodecs = Codec.getSelectedCodecsIds(_audioCodecsList);
