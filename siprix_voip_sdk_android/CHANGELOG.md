@@ -1,3 +1,7 @@
+## 1.1.5
+ - Fixed bug which prevented adding multiple accounts/calls in the trial version (introduced by 1.1.4)
+   //2026.10.31
+
 ## 1.1.4
  - Updated internal mixer impl (could cause sound artifacts when SDK hosts conference call)
  - Added ability to send DTMF in the early-media state.
