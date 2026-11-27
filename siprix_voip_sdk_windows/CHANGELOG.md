@@ -1,3 +1,12 @@
+## 1.1.6
+ - Fixed potential crash on handling multiple offers with SDP
+ - Fixed bug with destroying registration by F timer after transport has been re-created
+ - Fixed handling 481 response on the SUBCSRIBE request (re-create subscription even if response doesn't contain 'Expire' header)
+ - Windows: fixed handling network changes when machine wakeups after sleep
+ - Added ability to specify REGISTER request body and content type ('acc.body', 'acc.mimeSubType' properties)
+ - Added ability to use external audio processing module (ini.extApmModule)
+   //2026.11.27
+
 ## 1.1.5
  - Fixed bug which prevented adding multiple accounts/calls in the trial version (introduced by 1.1.4)
    //2026.10.31

@@ -369,6 +369,7 @@ EXPORT ErrorCode Mixer_MakeConference(ISiprixModule* module);
 ////////////////////////////////////////////////////////////////////////////
 //Subscription
 EXPORT ErrorCode Subscription_Create(ISiprixModule* module, SubscrData* data, SubscriptionId* subscriptionId);
+EXPORT ErrorCode Subscription_Refresh(ISiprixModule* module, SubscriptionId subscriptionId);
 EXPORT ErrorCode Subscription_Destroy(ISiprixModule* module, SubscriptionId subscriptionId);
 
 ////////////////////////////////////////////////////////////////////////////
@@ -476,6 +477,8 @@ EXPORT void     Acc_AddXContactUriParam(AccData* acc, const char* param, const c
 EXPORT void     Acc_SetRewriteContactIp(AccData* acc, bool enabled);
 EXPORT void     Acc_SetVerifyIncomingCall(AccData* acc, bool enabled);
 EXPORT void     Acc_SetUpgradeToVideoMode(AccData* acc, UpgradeToVideoMode mode);
+EXPORT void     Acc_SetMimeSubtype(AccData* acc, const char* subtype);
+EXPORT void     Acc_SetBody(AccData* acc, const char* body);
 
 EXPORT void     Acc_AddAudioCodec(AccData* acc, AudioCodec codec);
 EXPORT void     Acc_AddVideoCodec(AccData* acc, VideoCodec codec);
@@ -507,6 +510,7 @@ EXPORT void     Ini_SetTranspForceIPv4(IniData* ini, bool enabled);
 EXPORT void     Ini_SetAes128Sha32Enabled(IniData* ini, bool enabled);
 EXPORT void     Ini_SetVUmeterEnabled(IniData* ini, bool enabled);
 EXPORT void     Ini_SetUpdRegOnResume(IniData* ini, bool enabled);
+EXPORT void     Ini_SetExtApmModule(IniData* ini, const char* moduleName);
 
 ////////////////////////////////////////////////////////////////////////////
 //Set fields of Dest's data

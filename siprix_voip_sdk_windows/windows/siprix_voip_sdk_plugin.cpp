@@ -380,7 +380,8 @@ void SiprixVoipSdkPlugin::handleModuleInitialize(const flutter::EncodableMap& ar
             if(valName->compare("license")   == 0)   Siprix::Ini_SetLicense(iniData,      strVal->c_str());else
             if(valName->compare("brandName") == 0)   Siprix::Ini_SetBrandName(iniData,    strVal->c_str());else
             if(valName->compare("homeFolder") == 0)  Siprix::Ini_SetHomeFolder(iniData,   strVal->c_str());else
-            if(valName->compare("dnsServers") == 0)  Siprix::Ini_AddDnsServer(iniData,    strVal->c_str());
+            if(valName->compare("dnsServers") == 0)  Siprix::Ini_AddDnsServer(iniData,    strVal->c_str());else
+            if(valName->compare("extApmModule") == 0) Siprix::Ini_SetExtApmModule(iniData,strVal->c_str());
             continue;
         }
 
@@ -491,9 +492,11 @@ Siprix::AccData* SiprixVoipSdkPlugin::parseAccountData(const flutter::EncodableM
         if(valName->compare("turnServer")    == 0) Siprix::Acc_SetTurnServer(accData,     strVal->c_str()); else
         if(valName->compare("turnUser")      == 0) Siprix::Acc_SetTurnUser(accData,       strVal->c_str()); else
         if(valName->compare("turnPassword")  == 0) Siprix::Acc_SetTurnPassword(accData,   strVal->c_str()); else
+        if(valName->compare("mimeSubType")   == 0) Siprix::Acc_SetMimeSubtype(accData,    strVal->c_str()); else
+        if(valName->compare("body")          == 0) Siprix::Acc_SetBody(accData,           strVal->c_str()); else
         if(valName->compare("tlsClientCertPath")    == 0) tlsClientCertPath = strVal->c_str(); else
         if(valName->compare("tlsClientKeyPath")     == 0) tlsClientKeyPath  = strVal->c_str(); else
-        if(valName->compare("tlsClientKeyPassword") == 0) tlsClientKeyPassword = strVal->c_str(); 
+        if(valName->compare("tlsClientKeyPassword") == 0) tlsClientKeyPassword = strVal->c_str();
         continue;
     }
 
