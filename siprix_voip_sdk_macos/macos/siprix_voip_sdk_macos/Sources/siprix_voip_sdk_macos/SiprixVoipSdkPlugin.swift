@@ -672,6 +672,9 @@ public class SiprixVoipSdkPlugin: NSObject, FlutterPlugin {
         if let enableVUmeter = args["enableVUmeter"] as? Bool {
            iniData.enableVUmeter = NSNumber(value: enableVUmeter) }
 
+        if let extApmModule = args["extApmModule"] as? String {
+           iniData.extApmModule = extApmModule }
+
         let err = _siprixModule.initialize(_eventHandler, iniData:iniData)
         _initialized = (err == kErrorCodeEOK)
         sendResult(err, result:result)
@@ -811,7 +814,13 @@ public class SiprixVoipSdkPlugin: NSObject, FlutterPlugin {
 
         if let turnPassword = args["turnPassword"] as? String {
            accData.turnPassword = turnPassword }
-        
+
+        if let mimeSubType = args["mimeSubType"] as? String {
+           accData.mimeSubtype = mimeSubType }
+
+        if let body = args["body"] as? String {
+           accData.body = body }
+
         if let xContactUriParams = args["xContactUriParams"] as? Dictionary<AnyHashable,Any> {
            accData.xContactUriParams = xContactUriParams }
         
