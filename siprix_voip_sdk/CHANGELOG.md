@@ -1,3 +1,23 @@
+## 1.1.6
+ - Fixed potential crash on handling multiple offers with SDP
+ - Fixed bug with destroying registration by F timer after transport has been re-created
+ - Fixed handling 481 response on the SUBCSRIBE request (re-create subscription even if response doesn't contain 'Expire' header)
+ - MacOS: added ability to restore registration and subscriptions when machine wakeups after sleep
+ - Windows: fixed handling network changes when machine wakeups after sleep
+ - iOS: Fixed H264 video in case when lib integrated together with 'flutter_webrtc' into the same app
+ - iOS: Added ability to resolve default CallerName using value received in the push notification or specified in the info.plist
+ - iOS: Modified method 'EndCallKitCall'by adding argument 'reason'
+ - iOS: Added new event 'onCallKitAnswered' (triggered when call answered by CalKit when SIP not received yet)
+ - Added ability to specify REGISTER request body and content type ('acc.body', 'acc.mimeSubType' properties)
+ - Added ability to use external audio processing module (ini.extApmModule)
+   //2026.11.27
+
+## 1.1.6-dev
+ - iOS: Fixed H264 video in case when lib integrated together with flutter_webrtc into the same app
+ - iOS: Added ability to resolve default CallerName using value received in the push notification or specified in the info.plist
+ - iOS: Modified handling 'EndCallKitCall' - report call as failed
+   //2026.10.14
+
 ## 1.1.5
  - MacOS: fixed symbolic links in the xcframework (point to Versions/Current)
  - Fixed bug which prevented adding multiple accounts/calls in the trial version (introduced by 1.1.4)

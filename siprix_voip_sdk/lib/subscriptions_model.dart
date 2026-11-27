@@ -87,7 +87,23 @@ class SubscriptionModel extends ChangeNotifier implements ISiprixData {
 
 
 ///Subscription state - using as member of SubscriptionModel
-enum SubscriptionState { created, updated, destroyed}
+enum SubscriptionState {
+  created(SiprixVoipSdk.kSubscrStateCreated),
+  updated(SiprixVoipSdk.kSubscrStateUpdated),
+  destroyed(SiprixVoipSdk.kSubscrStateDestroyed);
+
+  const SubscriptionState(this.id);
+  final int id;
+
+  static SubscriptionState from(int val) {
+    switch (val) {
+      case SiprixVoipSdk.kSubscrStateCreated:   return SubscriptionState.created;
+      case SiprixVoipSdk.kSubscrStateUpdated:   return SubscriptionState.updated;
+      case SiprixVoipSdk.kSubscrStateDestroyed: return SubscriptionState.destroyed;
+      default:                                  return SubscriptionState.created;//???
+    }
+  }
+}
 
 /// Model invokes this callback when has changes which should be saved by the app
 typedef SaveChangesCallback = void Function(String jsonStr);

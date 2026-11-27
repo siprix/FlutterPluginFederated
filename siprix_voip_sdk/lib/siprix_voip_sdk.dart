@@ -8,395 +8,6 @@ import 'accounts_model.dart';
 import 'network_model.dart';
 import 'calls_model.dart';
 
-
-/// Helper class for handling 'onAccountRegState' event raised by library
-class AccRegStateArg {
-  int accId=0;
-  RegState regState=RegState.success;
-  String response="";
-
-  /// Returns true when even's atrributes parsed successfully
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    int stateVal=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgAccId)&&(value is int))    { accId    = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kRegState)&&(value is int))    { stateVal = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kResponse)&&(value is String)) { response = value; argsCounter+=1; }
-    });
-
-    switch (stateVal) {
-      case SiprixVoipSdk.kRegStateSuccess: regState = RegState.success;
-      case SiprixVoipSdk.kRegStateFailed:  regState = RegState.failed;
-      case SiprixVoipSdk.kRegStateRemoved: regState = RegState.removed;
-    }
-    return (argsCounter==3);
-  }
-}
-
-/// Helper class for handling 'onSubscriptionState' event raised by library
-class SubscriptionStateArg {
-  int subscrId=0;
-  SubscriptionState state=SubscriptionState.created;
-  String response="";
-
-  /// Returns true when even's atrributes parsed successfully
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    int stateVal=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgSubscrId)&&(value is int)) { subscrId = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kSubscrState)&&(value is int)) { stateVal = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kResponse)&&(value is String)) { response = value; argsCounter+=1; }
-    });
-
-    switch (stateVal) {
-      case SiprixVoipSdk.kSubscrStateCreated:   state = SubscriptionState.created;
-      case SiprixVoipSdk.kSubscrStateUpdated:   state = SubscriptionState.updated;
-      case SiprixVoipSdk.kSubscrStateDestroyed: state = SubscriptionState.destroyed;
-    }
-    return (argsCounter==3);
-  }
-}
-
-/// Helper class for handling 'onNetworkState' event raised by library
-class NetworkStateArg {
-  String name="";
-  NetState state=NetState.lost;
-  /// Returns true when even's atrributes parsed successfully
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    int stateVal=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgName)&&(value is String)) { name     = value; argsCounter+=1; }
-      if((key == SiprixVoipSdkPlatform.kNetState)&&(value is int))   { stateVal = value; argsCounter+=1; }
-    });
-
-    switch (stateVal) {
-      case SiprixVoipSdk.kNetStateLost:      state = NetState.lost;
-      case SiprixVoipSdk.kNetStateRestored:  state = NetState.restored;
-      case SiprixVoipSdk.kNetStateSwitched:  state = NetState.switched;
-    }
-
-    return (argsCounter==2);
-  }
-}
-
-/// Helper class for handling 'onPlayerState' event raised by library
-class PlayerStateArg {
-  int playerId=0;
-  PlayerState state=PlayerState.failed;
-
-  /// Returns true when even's atrributes parsed successfully
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgPlayerId)&&(value is int))    { playerId = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kPlayerState)&&(value is int))    { state = PlayerState.from(value); argsCounter+=1; }
-    });
-
-    return (argsCounter==2);
-  }
-}
-
-/// Helper class for handling 'onCallProceeding' event raised by library
-class CallProceedingArg {
-  int callId=0;
-  String response="";
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgCallId)&&(value is int))   { callId   = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kResponse)&&(value is String)) { response = value; argsCounter+=1; }
-    });
-    return (argsCounter==2);
-  }
-}
-
-/// Helper class for handling 'onCallIncoming' event raised by library
-class CallIncomingArg {
-  int accId=0;
-  int callId=0;
-  String from="";
-  String to="";
-  bool withVideo = false;
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgAccId)&&(value is int))      { accId     = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kArgCallId)&&(value is int))     { callId    = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kArgWithVideo)&&(value is bool)) { withVideo = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kFrom)&&(value is String))       { from      = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kTo)&&(value is String))         { to        = value; argsCounter+=1; }
-    });
-    return (argsCounter==5);
-  }
-}
-
-/// Helper class for handling 'onCallAcceptNotif' event raised by library
-class CallAcceptNotifArg {
-  int callId=0;
-  bool withVideo = false;
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgCallId)&&(value is int))     { callId = value;    argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kArgWithVideo)&&(value is bool)) { withVideo = value; argsCounter+=1; }
-    });
-    return (argsCounter==2);
-  }
-}
-
-/// Helper class for handling 'onCallConnected' event raised by library
-class CallConnectedArg {
-  int callId=0;
-  String from="";
-  String to="";
-  bool withVideo = false;
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgWithVideo)&&(value is bool)) { withVideo = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kArgCallId)&&(value is int))     { callId = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kFrom)&&(value is String))       { from   = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kTo)&&(value is String))         { to     = value; argsCounter+=1; }
-    });
-    return (argsCounter==4);
-  }
-}
-
-/// Helper class for handling 'onCallTerminated' event raised by library
-class CallTerminatedArg {
-  int callId=0;
-  int statusCode=0;
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgCallId)&&(value is int))     { callId     = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kArgStatusCode)&&(value is int)) { statusCode = value; argsCounter+=1; }
-    });
-    return (argsCounter==2);
-  }
-}
-
-/// Helper class for handling 'onCallDtmfReceived' event raised by library
-class CallDtmfReceivedArg {
-  int callId=0;
-  int tone=0;
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgCallId)&&(value is int)) { callId = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kArgTone)&&(value is int))   { tone   = value; argsCounter+=1; }
-    });
-    return (argsCounter==2);
-  }
-}
-
-/// Helper class for handling 'onCallTransferred' event raised by library
-class CallTransferredArg {
-  int callId=0;
-  int statusCode=0;
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgCallId)&&(value is int))     { callId = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kArgStatusCode)&&(value is int)) { statusCode = value; argsCounter+=1; }
-    });
-    return (argsCounter==2);
-  }
-}
-
-/// Helper class for handling 'onCallVideoUpgraded' event raised by library
-class CallVideoUpgradedArg {
-  int callId=0;
-  bool withVideo=false;
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgCallId)&&(value is int))     { callId = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kArgWithVideo)&&(value is bool)) { withVideo = value; argsCounter+=1; }
-    });
-    return (argsCounter==2);
-  }
-}
-
-/// Helper class for handling 'onCallVideoUpgradeRequested' event raised by library
-class CallVideoUpgradeRequestedArg {
-  int callId=0;
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgCallId)&&(value is int))     { callId = value; argsCounter+=1; }
-    });
-    return (argsCounter==1);
-  }
-}
-
-/// Helper class for handling 'onCallRedirected' event raised by library
-class CallRedirectedArg {
-  int origCallId=0;
-  int relatedCallId=0;
-  String referTo="";
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgFromCallId)&&(value is int)) { origCallId = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kArgToCallId)&&(value is int))   { relatedCallId = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kArgToExt)&&(value is String))   { referTo = value; argsCounter+=1; }
-    });
-    return (argsCounter==3);
-  }
-}
-
-/// Helper class for handling 'onCallUpdated' event raised by library
-class CallUpdatedArg {
-  int callId=0;
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgCallId)&&(value is int)) { callId = value;               argsCounter+=1; } 
-    });
-    return (argsCounter==1);
-  }
-}
-
-/// Helper class for handling 'onCallHeld' event raised by library
-class CallHeldArg {
-  int callId=0;
-  HoldState state = HoldState.none;
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgCallId)&&(value is int)) { callId = value;               argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kHoldState)&&(value is int)) { state  = HoldState.from(value); argsCounter+=1; }
-    });
-    return (argsCounter==2);
-  }
-}
-
-/// Helper class for handling 'onCallHeld' event raised by library
-class CallKitMutedArg {
-  int callId=0;
-  bool mute = false;
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgCallId)&&(value is int)) { callId = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kArgMute)&&(value is bool)) { mute  = value; argsCounter+=1; }
-    });
-    return (argsCounter==2);
-  }
-}
-
-
-/// Helper class for handling 'onCallSwitched' event raised by library
-class CallSwitchedArg {
-  int callId=0;
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgCallId)&&(value is int)) { callId = value; argsCounter+=1; }
-    });
-    return (argsCounter==1);
-  }
-}
-
-/// Helper class for handling 'onPushIncoming' event raised by library
-class PushIncomingArg {
-  String callUUID="";
-  Map<String, dynamic> pushPayload={};
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgCallKitUuid)&&(value is String)) {
-        callUUID = value; argsCounter+=1; }
-      if((key == SiprixVoipSdkPlatform.kArgPushPayload)) {
-        pushPayload = Map<String, dynamic>.from(value as Map);
-        argsCounter+=1; }
-    });
-    return (argsCounter==2);
-  }
-}
-
-/// Helper class for handling 'onMessageSentState' event raised by library
-class MessageSentStateArg {
-  int messageId = 0;
-  bool success=false;
-  String response="";
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgMsgId)&&(value is int)) { messageId = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kSuccess)&&(value is bool)) { success = value;   argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kResponse)&&(value is String)) { response = value; argsCounter+=1; }
-    });
-    return (argsCounter==3);
-  }
-}
-
-/// Helper class for handling 'onMessageIncoming' event raised by library
-class MessageIncomingArg {
-  int accId = 0, messageId=0;
-  String from="";
-  String body="";
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgMsgId)&&(value is int)) { messageId = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kArgAccId)&&(value is int)) { accId = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kFrom)&&(value is String))  { from = value;  argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kBody)&&(value is String))  { body = value;  argsCounter+=1; }
-    });
-    return (argsCounter==4);
-  }
-}
-
-/// Helper class for handling 'onSipNotify' event raised by library
-class SipNotifyArg {
-  int accId = 0;
-  String hdrEvent="";
-  String body="";
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kArgAccId)&&(value is int)) { accId = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kEvent)&&(value is String)) { hdrEvent = value;  argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kBody)&&(value is String))  { body = value;  argsCounter+=1; }
-    });
-    return (argsCounter==3);
-  }
-}
-
-/// Helper class for handling 'onVuMeterLevel' event raised by library
-class VuMeterArg {
-  int micLevel=0, spkLevel=0;
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kMicLevel)&&(value is int)) { micLevel = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kSpkLevel)&&(value is int)) { spkLevel = value; argsCounter+=1; }
-    });
-    return (argsCounter==2);
-  }
-}
-
-/// Helper class for handling 'onVuMeterLevel' event raised by library
-class LogUploadArg {
-  String response="";
-  bool success=false;
-  bool fromMap(Map<dynamic, dynamic> argsMap) {
-    int argsCounter=0;
-    argsMap.forEach((key, value) {
-      if((key == SiprixVoipSdkPlatform.kSuccess)&&(value is bool)) { success = value; argsCounter+=1; } else
-      if((key == SiprixVoipSdkPlatform.kResponse)&&(value is String)) { response = value; argsCounter+=1; }
-    });
-    return (argsCounter==2);
-  }
-}
-
 /// Helper class for managing audio/video devices
 class MediaDevice {
   MediaDevice([this.index=0]);
@@ -415,7 +26,6 @@ class MediaDevice {
     return (argsCounter==2);
   }
 }
-
 
 //-//////////////////////////////////////////////////////////////////////////
 //-Listeners using by models
@@ -442,9 +52,9 @@ class NetStateListener {
 /// Call state listener, usign by 'CallsModel'
 class CallStateListener {
   CallStateListener({this.proceeding, this.incoming, this.incomingPush, this.acceptNotif,
-    this.connected, this.terminated, this.dtmfReceived, this.updated,
+    this.connected, this.terminated, this.dtmfReceived, this.updated, this.held,
     this.transferred, this.redirected, this.videoUpgraded, this.videoUpgradeRequested,
-    this.held, this.muted, this.syncState, this.switched, this.playerStateChanged});
+    this.muted, this.answered, this.syncState, this.switched, this.playerStateChanged});
 
   ///Triggered by library when changed player state in specific call
   void Function(int playerId, PlayerState s)? playerStateChanged;
@@ -474,6 +84,8 @@ class CallStateListener {
   void Function(int callId, HoldState)? held;
   ///Triggered by library when call has been muted by CallKit (iOS only)
   void Function(int callId, bool mute)? muted;
+  ///Triggered by library when call has been answered by CallKit, but SIP hasn't received yet (iOS only)
+  void Function(String callUuid)? answered;
   ///Triggered by library from 'onAttachedToActivity'
   void Function(Map<String, dynamic> argsMap)? syncState;
   ///Triggered by library when new call gives audio focus
@@ -542,7 +154,11 @@ abstract interface class IAccountsModel {
   void refreshRegistration();
 }
 
-
+enum CxCallEndedReason {
+  failed(1), remoteEnded(2), unanswered(3), answeredElsewhere(4), declinedElsewhere(5);
+  final int value;
+  const CxCallEndedReason(this.value);
+}
 
 /// Root of the library implementation
 class SiprixVoipSdk {
@@ -568,6 +184,7 @@ class SiprixVoipSdk {
   static const int kRegStateSuccess = 0;
   static const int kRegStateFailed  = 1;
   static const int kRegStateRemoved = 2;
+  static const int kRegStateInProgress = 3;
 
   ///Subscription state constants
   static const int kSubscrStateCreated = 0;
@@ -973,11 +590,6 @@ class SiprixVoipSdk {
     return _platform.switchCamera();
   }
 
-  //Future<void> routeAudioTo(iOSAudioRoute route) {
-  //  return _platform.routeAudioTo(route);
-  //}
-
-
   //-//////////////////////////////////////////////////////////////////////////////////////
   //-Siprix video renderers
 
@@ -1017,8 +629,8 @@ class SiprixVoipSdk {
   }
 
   ///End CallKit call specified by its UUID (Allowed to use only when missed SIP signalling for that call)
-  Future<void>? endCallKitCall(String callkit_CallUUID) {
-    return _platform.endCallKitCall(callkit_CallUUID);
+  Future<void>? endCallKitCall(String callkit_CallUUID, [CxCallEndedReason reason = CxCallEndedReason.failed]) {
+    return _platform.endCallKitCall(callkit_CallUUID, reason.value);
   }
 
 
@@ -1075,6 +687,7 @@ class SiprixVoipSdk {
       case SiprixVoipSdkPlatform.kOnCallUpdated      : _onCallUpdated(argsMap);      break;
       case SiprixVoipSdkPlatform.kOnCallHeld         : _onCallHeld(argsMap);         break;
       case SiprixVoipSdkPlatform.kOnCallKitMuted     : _onCallKitMuted(argsMap);     break;
+      case SiprixVoipSdkPlatform.kOnCallKitAnswered  : _onCallKitAnswered(argsMap);  break;
       case SiprixVoipSdkPlatform.kOnCallsSyncState   : _onCallsSyncState(argsMap);   break;
 
       case SiprixVoipSdkPlatform.kOnMessageSentState : _onMessageSentState(argsMap); break;
@@ -1086,155 +699,195 @@ class SiprixVoipSdk {
     }
   }
 
+  T? getValue<T>(String key, Map<dynamic, dynamic> argsMap) {
+    final val = argsMap[key];
+    return val is T ? val : null;
+  }
+
   void _onAccountRegState(Map<dynamic, dynamic> argsMap) {
-    AccRegStateArg arg = AccRegStateArg();
-    if(arg.fromMap(argsMap)) {
-      accListener?.regStateChanged.call(arg.accId, arg.regState, arg.response);
+    int? accId = getValue<int>(SiprixVoipSdkPlatform.kArgAccId, argsMap);
+    int? state = getValue<int>(SiprixVoipSdkPlatform.kRegState, argsMap);
+    String? response = getValue<String>(SiprixVoipSdkPlatform.kResponse, argsMap);
+    if(accId != null && state != null && response!=null) {
+      accListener?.regStateChanged.call(accId, RegState.from(state), response);
     }
   }
 
   void _onSubscriptionState(Map<dynamic, dynamic> argsMap) {
-    SubscriptionStateArg arg = SubscriptionStateArg();
-    if(arg.fromMap(argsMap)) {
-      subscrListener?.subscrStateChanged.call(arg.subscrId, arg.state, arg.response);
+    int? subscrId = getValue<int>(SiprixVoipSdkPlatform.kArgSubscrId, argsMap);
+    int? state = getValue<int>(SiprixVoipSdkPlatform.kSubscrState, argsMap);
+    String? response = getValue<String>(SiprixVoipSdkPlatform.kResponse, argsMap);
+    if(subscrId != null && state != null && response!=null) {
+      subscrListener?.subscrStateChanged.call(subscrId, SubscriptionState.from(state), response);
     }
   }
 
   void _onNetworkState(Map<dynamic, dynamic> argsMap) {
-    NetworkStateArg arg = NetworkStateArg();
-    if(arg.fromMap(argsMap)) {
-      netListener?.networkStateChanged.call(arg.name, arg.state);
+    String? name = getValue<String>(SiprixVoipSdkPlatform.kArgName, argsMap);
+    int? state = getValue<int>(SiprixVoipSdkPlatform.kNetState, argsMap);
+    if(name != null && state != null) {
+      netListener?.networkStateChanged.call(name, NetState.from(state));
     }
   }
 
   void _onPlayerState(Map<dynamic, dynamic> argsMap) {
-    PlayerStateArg arg =PlayerStateArg();
-    if(arg.fromMap(argsMap)) {
-      callListener?.playerStateChanged?.call(arg.playerId, arg.state);
+    int? playerId = getValue<int>(SiprixVoipSdkPlatform.kArgPlayerId, argsMap);
+    int? state = getValue<int>(SiprixVoipSdkPlatform.kPlayerState, argsMap);
+    if(playerId != null && state != null) {
+      callListener?.playerStateChanged?.call(playerId, PlayerState.from(state));
     }
   }
 
   void _onCallProceeding(Map<dynamic, dynamic> argsMap) {
-    CallProceedingArg arg = CallProceedingArg();
-    if(arg.fromMap(argsMap)) {
-      callListener?.proceeding?.call(arg.callId, arg.response);
+    int? callId = getValue<int>(SiprixVoipSdkPlatform.kArgCallId, argsMap);
+    String? response = getValue<String>(SiprixVoipSdkPlatform.kResponse, argsMap);
+    if(callId != null && response != null) {
+      callListener?.proceeding?.call(callId, response);
     }
   }
 
   void _onCallTerminated(Map<dynamic, dynamic> argsMap) {
-    CallTerminatedArg arg = CallTerminatedArg();
-    if(arg.fromMap(argsMap)) {
-      callListener?.terminated?.call(arg.callId, arg.statusCode);
+    int? callId = getValue<int>(SiprixVoipSdkPlatform.kArgCallId, argsMap);
+    int? statusCode = getValue<int>(SiprixVoipSdkPlatform.kArgStatusCode, argsMap);
+    if(callId != null && statusCode != null) {
+      callListener?.terminated?.call(callId, statusCode);
     }
   }
 
   void _onCallConnected(Map<dynamic, dynamic> argsMap) {
-    CallConnectedArg arg = CallConnectedArg();
-    if(arg.fromMap(argsMap)) {
-      callListener?.connected?.call(arg.callId, arg.from, arg.to, arg.withVideo);
+    bool? withVideo = getValue<bool>(SiprixVoipSdkPlatform.kArgWithVideo, argsMap);
+    int? callId = getValue<int>(SiprixVoipSdkPlatform.kArgCallId, argsMap);
+    String? from = getValue<String>(SiprixVoipSdkPlatform.kFrom, argsMap);
+    String? to = getValue<String>(SiprixVoipSdkPlatform.kTo, argsMap);
+    if(withVideo != null && callId != null && from != null && to != null) {
+      callListener?.connected?.call(callId, from, to, withVideo);
     }
   }
 
   void _onCallIncoming(Map<dynamic, dynamic> argsMap) {
-    CallIncomingArg arg = CallIncomingArg();
-    if(arg.fromMap(argsMap)) {
-      callListener?.incoming?.call(arg.callId, arg.accId, arg.withVideo, arg.from, arg.to);
+    int? accId = getValue<int>(SiprixVoipSdkPlatform.kArgAccId, argsMap);
+    int? callId = getValue<int>(SiprixVoipSdkPlatform.kArgCallId, argsMap);
+    bool? withVideo = getValue<bool>(SiprixVoipSdkPlatform.kArgWithVideo, argsMap);
+    String? from = getValue<String>(SiprixVoipSdkPlatform.kFrom, argsMap);
+    String? to = getValue<String>(SiprixVoipSdkPlatform.kTo, argsMap);
+    if(accId != null && callId != null && withVideo != null && from != null && to != null) {
+      callListener?.incoming?.call(callId, accId, withVideo, from, to);
     }
   }
 
   void _onCallAcceptNotif(Map<dynamic, dynamic> argsMap) {
-    CallAcceptNotifArg arg = CallAcceptNotifArg();
-    if(arg.fromMap(argsMap)) {
-      callListener?.acceptNotif?.call(arg.callId, arg.withVideo);
+    int? callId = getValue<int>(SiprixVoipSdkPlatform.kArgCallId, argsMap);
+    bool? withVideo = getValue<bool>(SiprixVoipSdkPlatform.kArgWithVideo, argsMap);
+    if(callId != null && withVideo != null) {
+      callListener?.acceptNotif?.call(callId, withVideo);
     }
   }
 
   void _onCallDtmfReceived(Map<dynamic, dynamic> argsMap) {
-    CallDtmfReceivedArg arg = CallDtmfReceivedArg();
-    if(arg.fromMap(argsMap)) {
-      callListener?.dtmfReceived?.call(arg.callId, arg.tone);
+    int? callId = getValue<int>(SiprixVoipSdkPlatform.kArgCallId, argsMap);
+    int? tone = getValue<int>(SiprixVoipSdkPlatform.kArgTone, argsMap);
+    if(callId != null && tone != null) {
+      callListener?.dtmfReceived?.call(callId, tone);
     }
   }
 
   void _onCallTransferred(Map<dynamic, dynamic> argsMap) {
-    CallTransferredArg arg = CallTransferredArg();
-    if(arg.fromMap(argsMap)) {
-      callListener?.transferred?.call(arg.callId, arg.statusCode);
+    int? callId = getValue<int>(SiprixVoipSdkPlatform.kArgCallId, argsMap);
+    int? statusCode = getValue<int>(SiprixVoipSdkPlatform.kArgStatusCode, argsMap);
+    if(callId != null && statusCode != null) {
+      callListener?.transferred?.call(callId, statusCode);
     }
   }
 
   void _onCallVideoUpgraded(Map<dynamic, dynamic> argsMap) {
-    CallVideoUpgradedArg arg = CallVideoUpgradedArg();
-    if(arg.fromMap(argsMap)) {
-      callListener?.videoUpgraded?.call(arg.callId, arg.withVideo);
+    int? callId = getValue<int>(SiprixVoipSdkPlatform.kArgCallId, argsMap);
+    bool? withVideo = getValue<bool>(SiprixVoipSdkPlatform.kArgWithVideo, argsMap);
+    if(callId != null && withVideo != null) {
+      callListener?.videoUpgraded?.call(callId, withVideo);
     }
   }
 
   void _onCallVideoUpgradeRequested(Map<dynamic, dynamic> argsMap) {
-    CallVideoUpgradeRequestedArg arg = CallVideoUpgradeRequestedArg();
-    if(arg.fromMap(argsMap)) {
-      callListener?.videoUpgradeRequested?.call(arg.callId);
+    int? callId = getValue<int>(SiprixVoipSdkPlatform.kArgCallId, argsMap);
+    if(callId != null) {
+      callListener?.videoUpgradeRequested?.call(callId);
     }
   }
 
   void _onCallRedirected(Map<dynamic, dynamic> argsMap) {
-    CallRedirectedArg arg = CallRedirectedArg();
-    if(arg.fromMap(argsMap)) {
-      callListener?.redirected?.call(arg.origCallId, arg.relatedCallId, arg.referTo);
+    int? origCallId    = getValue<int>(SiprixVoipSdkPlatform.kArgFromCallId, argsMap);
+    int? relatedCallId = getValue<int>(SiprixVoipSdkPlatform.kArgToCallId, argsMap);
+    String? referTo    = getValue<String>(SiprixVoipSdkPlatform.kArgToExt, argsMap);
+    if(origCallId!=null && relatedCallId!=null && referTo!=null) {
+      callListener?.redirected?.call(origCallId, relatedCallId, referTo);
     }
   }
 
   void _onCallUpdated(Map<dynamic, dynamic> argsMap) {
-    CallUpdatedArg arg = CallUpdatedArg();
-    if(arg.fromMap(argsMap)) {
-      callListener?.updated?.call(arg.callId);
+    int? callId = getValue<int>(SiprixVoipSdkPlatform.kArgCallId, argsMap);
+    if(callId!=null) {
+      callListener?.updated?.call(callId);
     }
   }
 
   void _onCallHeld(Map<dynamic, dynamic> argsMap) {
-    CallHeldArg arg = CallHeldArg();
-    if(arg.fromMap(argsMap)) {
-      callListener?.held?.call(arg.callId, arg.state);
+    int? callId = getValue<int>(SiprixVoipSdkPlatform.kArgCallId, argsMap);
+    int? state = getValue<int>(SiprixVoipSdkPlatform.kHoldState, argsMap);
+    if(callId!=null && state!=null) {
+      callListener?.held?.call(callId, HoldState.from(state));
     }
   }
 
   void _onCallKitMuted(Map<dynamic, dynamic> argsMap) {
-    CallKitMutedArg arg = CallKitMutedArg();
-    if(arg.fromMap(argsMap)) {
-      callListener?.muted?.call(arg.callId, arg.mute);
+    int? callId = getValue<int>(SiprixVoipSdkPlatform.kArgCallId, argsMap);
+    bool? mute = getValue<bool>(SiprixVoipSdkPlatform.kArgMute, argsMap);
+    if(callId!=null && mute!=null) {
+      callListener?.muted?.call(callId, mute);
+    }
+  }
+
+  void _onCallKitAnswered(Map<dynamic, dynamic> argsMap) {
+    String? callUUID = getValue<String>(SiprixVoipSdkPlatform.kArgCallKitUuid, argsMap);
+    if(callUUID != null) {
+      callListener?.answered?.call(callUUID);
     }
   }
 
   void _onCallsSyncState(Map<dynamic, dynamic> argsMap) {
-    Map<String, dynamic> stringDynamicMap = Map<String, dynamic>.from(argsMap);
-    callListener?.syncState?.call(stringDynamicMap);
+    callListener?.syncState?.call(Map<String, dynamic>.from(argsMap));
   }
 
   void _onCallSwitched(Map<dynamic, dynamic> argsMap) {
-    CallSwitchedArg arg = CallSwitchedArg();
-    if(arg.fromMap(argsMap)) {
-      callListener?.switched?.call(arg.callId);
+    int? callId = getValue<int>(SiprixVoipSdkPlatform.kArgCallId, argsMap);
+    if(callId != null) {
+      callListener?.switched?.call(callId);
     }
   }
 
   void _onPushIncoming(Map<dynamic, dynamic> argsMap) {
-    PushIncomingArg arg = PushIncomingArg();
-    if(arg.fromMap(argsMap)) {
-      callListener?.incomingPush?.call(arg.callUUID, arg.pushPayload);
+    String? callUUID = getValue<String>(SiprixVoipSdkPlatform.kArgCallKitUuid, argsMap);
+    Map? pushPayload = getValue<Map>(SiprixVoipSdkPlatform.kArgPushPayload, argsMap);
+    if(callUUID != null && pushPayload != null) {
+      callListener?.incomingPush?.call(callUUID, Map<String, dynamic>.from(pushPayload));
     }
   }
 
   void _onMessageSentState(Map<dynamic, dynamic> argsMap) {
-    MessageSentStateArg arg = MessageSentStateArg();
-    if(arg.fromMap(argsMap)) {
-      messagesListener?.sentState.call(arg.messageId, arg.success, arg.response);
+    int? messageId = getValue<int>(SiprixVoipSdkPlatform.kArgMsgId, argsMap);
+    bool? success = getValue<bool>(SiprixVoipSdkPlatform.kSuccess, argsMap);
+    String? response = getValue<String>(SiprixVoipSdkPlatform.kResponse, argsMap);
+    if(messageId!=null && success!=null && response!=null) {
+      messagesListener?.sentState.call(messageId, success, response);
     }
   }
 
   void _onMessageIncoming(Map<dynamic, dynamic> argsMap) {
-    MessageIncomingArg arg = MessageIncomingArg();
-    if(arg.fromMap(argsMap)) {
-      messagesListener?.incoming.call(arg.messageId, arg.accId, arg.from, arg.body);
+    int? messageId = getValue<int>(SiprixVoipSdkPlatform.kArgMsgId, argsMap);
+    int? accId   = getValue<int>(SiprixVoipSdkPlatform.kArgAccId, argsMap);
+    String? from = getValue<String>(SiprixVoipSdkPlatform.kFrom, argsMap);
+    String? body = getValue<String>(SiprixVoipSdkPlatform.kBody, argsMap);
+    if(messageId!=null && accId!=null && from!=null && body!=null) {
+      messagesListener?.incoming.call(messageId, accId, from, body);
     }
   }
 
@@ -1247,23 +900,27 @@ class SiprixVoipSdk {
   }
 
   void _onSipNotify(Map<dynamic, dynamic> argsMap) {
-    SipNotifyArg arg = SipNotifyArg();
-    if(arg.fromMap(argsMap)) {
-      sipNotifyListener?.notifyReceived.call(arg.accId, arg.hdrEvent, arg.body);
+    int? accId = getValue<int>(SiprixVoipSdkPlatform.kArgAccId, argsMap);
+    String? hdrEvent = getValue<String>(SiprixVoipSdkPlatform.kEvent, argsMap);
+    String? body = getValue<String>(SiprixVoipSdkPlatform.kBody, argsMap);
+    if(accId!=null && hdrEvent!=null && body!=null) {
+      sipNotifyListener?.notifyReceived.call(accId, hdrEvent, body);
     }
   }
 
   void _onVuMeterLevel(Map<dynamic, dynamic> argsMap) {
-    VuMeterArg arg = VuMeterArg();
-    if(arg.fromMap(argsMap)) {
-      vuMeterListener?.vu.call(arg.micLevel, arg.spkLevel);
+    int? micLevel = getValue<int>(SiprixVoipSdkPlatform.kMicLevel, argsMap);
+    int? spkLevel = getValue<int>(SiprixVoipSdkPlatform.kSpkLevel, argsMap);
+    if(micLevel!=null && spkLevel!=null) {
+      vuMeterListener?.vu.call(micLevel, spkLevel);
     }
   }
 
   void _onLogUploadState(Map<dynamic, dynamic> argsMap) {
-    LogUploadArg arg = LogUploadArg();
-    if(arg.fromMap(argsMap)) {
-      logUploadListener?.uploaded.call(arg.success, arg.response);
+    bool? success = getValue<bool>(SiprixVoipSdkPlatform.kSuccess, argsMap);
+    String? response = getValue<String>(SiprixVoipSdkPlatform.kResponse, argsMap);
+    if(success!=null && response!=null) {
+      logUploadListener?.uploaded.call(success, response);
     }
   }
 

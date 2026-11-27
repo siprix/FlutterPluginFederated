@@ -647,7 +647,8 @@ class CallsModel extends ChangeNotifier with IterableMixin<CallModel> implements
       switched : onSwitched,
       updated : onUpdated,
       muted : onMuted,
-      held : onHeld
+      held : onHeld,
+      answered: onAnsweredByCallKit,
     );
   }
 
@@ -896,6 +897,11 @@ class CallsModel extends ChangeNotifier with IterableMixin<CallModel> implements
 
     findCall(callId)?.onMuted(mute);
     notifyListeners();
+  }
+
+  /// Handle case when call answered by CallKit, but SIP INVITE hasn't received yet (iOS/CallKit only)
+  void onAnsweredByCallKit(String callUuid) {
+    _logs?.print('onAnsweredByCallKit callUuid:$callUuid');
   }
 
   /// Handle call switched event raised by library

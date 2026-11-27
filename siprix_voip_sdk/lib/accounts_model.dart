@@ -104,6 +104,9 @@ class InitData implements ISiprixData {
   /// Enable using external ringer device for desktop (by default false, lib plays ringtone internally)
   bool? useExternalRinger;
 
+  /// Name of the external APM (Audio Processing Module) which should be loaded and uisng for render preprocessing/capture postprocessing
+  String? extApmModule;
+
   @override
   Map<String, dynamic> toJson() {
     Map<String, dynamic> ret = {};
@@ -136,6 +139,7 @@ class InitData implements ISiprixData {
     if(use16kHzAudio!=null)     ret['use16kHzAudio'] = use16kHzAudio;
     if(enableVUmeter!=null)     ret['enableVUmeter'] = enableVUmeter;
     if(homeFolder!=null)        ret['homeFolder'] = homeFolder;
+    if(extApmModule!=null)      ret['extApmModule'] = extApmModule;
     return ret;
   }
 }//InitData
@@ -331,13 +335,25 @@ enum UpgradeToVideoMode {
 /// Account's registration state
 enum RegState {
   /// Registration success
-  success,
+  success(SiprixVoipSdk.kRegStateSuccess),
   /// Registration failed
-  failed,
+  failed(SiprixVoipSdk.kRegStateFailed),
   /// Registration removed
-  removed,
+  removed(SiprixVoipSdk.kRegStateRemoved),
   /// Registration in progress (request sent, waiting on response)
-  inProgress
+  inProgress(SiprixVoipSdk.kRegStateInProgress);
+
+  const RegState(this.id);
+  final int id;
+
+  static RegState from(int val) {
+    switch (val) {
+      case SiprixVoipSdk.kRegStateSuccess: return RegState.success;
+      case SiprixVoipSdk.kRegStateFailed:  return RegState.failed;
+      case SiprixVoipSdk.kRegStateRemoved: return RegState.removed;
+      default:                             return RegState.success;//???
+    }
+  }
 }
 
 
@@ -390,6 +406,11 @@ class AccountModel implements ISiprixData {
   String? instanceId;
   /// Path to the ringtone file which library will play when incoming call received
   String? ringTonePath;
+
+  /// MimeSubType which library will put into the SIP header 'ContentType'. App can also set it as 'type/subtype' or just 'subtype' (which means 'aplication/subtype')
+  String? mimeSubType;
+  /// Send this string as body of the SIP REGISTER request. Requires to specify also 'MimeSubType'
+  String? body;
 
   /// Timeout in seconds which library uses for sending short packets (prevents closing ports between device and server, by default 30)
   int?    keepAliveTime;
@@ -469,6 +490,8 @@ class AccountModel implements ISiprixData {
     if(iceEnabled      !=null) ret['iceEnabled']      = iceEnabled;
     if(instanceId      !=null) ret['instanceId']      = instanceId;
     if(ringTonePath    !=null) ret['ringTonePath']    = ringTonePath;
+    if(mimeSubType     !=null) ret['mimeSubType']     = mimeSubType;
+    if(body            !=null) ret['body']            = body;
     if(keepAliveTime   !=null) ret['keepAliveTime']   = keepAliveTime;
     if(retryTime       !=null) ret['retryTime']       = retryTime;
     if(rewriteContactIp!=null) ret['rewriteContactIp']= rewriteContactIp;
@@ -511,6 +534,8 @@ class AccountModel implements ISiprixData {
       if((key == 'iceEnabled')&&(value is bool))      { acc.iceEnabled = value;     } else
       if((key == 'instanceId')&&(value is String))    { acc.instanceId = value;     } else
       if((key == 'ringTonePath')&&(value is String))  { acc.ringTonePath = value;   } else
+      if((key == 'mimeSubType')&&(value is String))   { acc.mimeSubType = value;    } else
+      if((key == 'body')&&(value is String))          { acc.body = value;           } else
       if((key == 'keepAliveTime')&&(value is int))    { acc.keepAliveTime = value;  } else
       if((key == 'retryTime')&&(value is int))        { acc.retryTime = value;      } else
       if((key == 'rewriteContactIp')&&(value is bool)) { acc.rewriteContactIp = value; } else
