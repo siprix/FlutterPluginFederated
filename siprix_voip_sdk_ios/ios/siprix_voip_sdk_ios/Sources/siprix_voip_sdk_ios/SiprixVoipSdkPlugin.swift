@@ -103,6 +103,7 @@ private let kOnCallSwitched     = "OnCallSwitched"
 private let kOnCallHeld         = "OnCallHeld"
 private let kOnCallUpdated      = "OnCallUpdated"
 private let kOnCallKitMuted     = "OnCallKitMuted"
+private let kOnCallKitAnswered  = "OnCallKitAnswered"
 
 private let kOnMessageSentState = "OnMessageSentState"
 private let kOnMessageIncoming  = "OnMessageIncoming"
@@ -423,6 +424,14 @@ class SiprixEventHandler : NSObject, SiprixEventDelegate {
             argsMap[kArgCallId] = callId
             argsMap[kArgMute] = mute
             self._channel.invokeMethod(kOnCallKitMuted, arguments: argsMap)
+        }
+    }
+
+    public func onCallKitAnswered(_ callUuid:UUID) {
+        DispatchQueue.main.async {
+            var argsMap = [String:Any]()
+            argsMap[kArgCallKitUuid] = callUuid.uuidString
+            self._channel.invokeMethod(kOnCallKitAnswered, arguments: argsMap)
         }
     }
 }
@@ -942,6 +951,9 @@ public class SiprixVoipSdkPlugin: NSObject, FlutterPlugin {
         if let enableVUmeter = args["enableVUmeter"] as? Bool {
            iniData.enableVUmeter = NSNumber(value: enableVUmeter) }
 
+        if let extApmModule = args["extApmModule"] as? String {
+           iniData.extApmModule = extApmModule }
+
         let singleCallMode = args["singleCallMode"] as? Bool
         let enablePushKit = args["enablePushKit"] as? Bool
         let enableCallKit = args["enableCallKit"] as? Bool
@@ -1112,7 +1124,13 @@ public class SiprixVoipSdkPlugin: NSObject, FlutterPlugin {
 
         if let turnPassword = args["turnPassword"] as? String {
            accData.turnPassword = turnPassword }
-        
+
+        if let mimeSubType = args["mimeSubType"] as? String {
+           accData.mimeSubtype = mimeSubType }
+
+        if let body = args["body"] as? String {
+           accData.body = body }
+
         if let xContactUriParams = args["xContactUriParams"] as? Dictionary<AnyHashable,Any> {
            accData.xContactUriParams = xContactUriParams }
         
@@ -1121,7 +1139,7 @@ public class SiprixVoipSdkPlugin: NSObject, FlutterPlugin {
         
         if let vCodecs = args["vCodecs"] as? [Int] {
            accData.vCodecs = vCodecs }
-        
+
         return accData
     }
     
@@ -1645,10 +1663,11 @@ public class SiprixVoipSdkPlugin: NSObject, FlutterPlugin {
 
     func handleDvcEndCallKitCall(_ args : ArgsMap, result: @escaping FlutterResult) {
         let uuidStr = args[kArgCallKitUuid] as? String
+        let reason  = args["reason"] as? Int
         let callUuid = (uuidStr != nil) ? UUID(uuidString: uuidStr!) : nil
 
-        if(callUuid != nil) {
-            let err = (_callKitProvider != nil) ? _callKitProvider!.cxActionEndCall(callUuid!) : kErrorCodeEOK
+        if((callUuid != nil)&&(reason != nil)) {
+            let err = (_callKitProvider != nil) ? _callKitProvider!.cxActionEndCall(callUuid!, reason:reason!) : kErrorCodeEOK
             sendResult(err, result:result)
         } else {
             sendBadArguments(result:result)
@@ -2061,10 +2080,10 @@ class SiprixCxProvider : NSObject, CXProviderDelegate {
         _siprixModule.writeLog("CxProvider: onSipIncoming - added new call with uuid:\(call.uuid)")
     }
 
-    public func onPushIncoming() -> String {
+    public func onPushIncoming(from:String) -> String {
         _siprixModule.handleIncomingPush()
 
-        let call = CallModel(callId:kInvalidId, withVideo:_reportCallAsVideo, from:"SiprixPushKit")
+        let call = CallModel(callId:kInvalidId, withVideo:_reportCallAsVideo, from:from)
         _callsList.append(call)
         
         reportNewIncomingCall(call)
@@ -2073,9 +2092,25 @@ class SiprixCxProvider : NSObject, CXProviderDelegate {
         return call.uuid.uuidString
     }
 
+    func getCallerName(_ dictionaryPayload: [AnyHashable: Any]) -> String {
+        let kPushDictKey = "callerName"
+        let kInfoPlistKey = "DefCallerName"
+        let kDefName = "SiprixPushKit"
+        if let aps = dictionaryPayload["aps"] as? [String: Any],
+           let name = aps[kPushDictKey] as? String {
+             return name
+        }
+        else if let name = Bundle.main.object(forInfoDictionaryKey: kInfoPlistKey) as? String {
+             return name
+        }
+        else {
+            return kDefName
+        }
+    }
+
     public func didReceiveIncomingPush(_ dictionaryPayload : [AnyHashable : Any]) {
         _siprixModule.writeLog("CxProvider: didReceiveIncomingPushWith: \(dictionaryPayload)")
-        let callKit_callUUID = onPushIncoming()
+        let callKit_callUUID = onPushIncoming(from:getCallerName(dictionaryPayload))
         _eventHandler.didReceiveIncomingPush(dictionaryPayload, callKit_callUUID:callKit_callUUID)
     }
 
@@ -2109,7 +2144,7 @@ class SiprixCxProvider : NSObject, CXProviderDelegate {
             call.endedByLocalSide = true
             err = _siprixModule.callBye(Int32(call.id))
         }
-                    
+
         if (err != kErrorCodeEOK) {
             call.cxEndAction?.fail()
         }
@@ -2125,6 +2160,9 @@ class SiprixCxProvider : NSObject, CXProviderDelegate {
                                        localizedName:String?, genericHandle:String?, withVideo:Bool?) {
         guard let call = self.getCallByUUID(callKit_callUUID) else {
             self._siprixModule.writeLog("CxProvider: sipAppUpdateCallDetails uuid:\(callKit_callUUID) call not found")
+            if(callId != nil) {//Reject SIP call as CallKit part not found
+              _siprixModule.callReject(Int32(callId!), statusCode:486)
+            }
             return
         }
 
@@ -2133,10 +2171,7 @@ class SiprixCxProvider : NSObject, CXProviderDelegate {
             self._siprixModule.writeLog("CxProvider: sipAppUpdateCallDetails uuid:\(callKit_callUUID) set sipCallId:\(callId!)")
             call.setSipCallId(callId: callId!, withVideo: withVideo)
 
-            if(call.rejectedByCallKit) {
-                self.proceedCxEndAction(call)
-            }
-            else if(call.answeredByCallKit) {
+            if(call.answeredByCallKit) {
                 self.proceedCxAnswerAction(call)
             }
         }
@@ -2250,19 +2285,28 @@ class SiprixCxProvider : NSObject, CXProviderDelegate {
     }
     
     public func cxActionEndCall(_ callId:Int) -> Int32 {
-        let call = _callsList.first(where: {$0.id == callId})
-        if(call == nil) { return SiprixCxProvider.kECallNotFound }
+        guard let call = _callsList.first(where: {$0.id == callId}) else {
+          return SiprixCxProvider.kECallNotFound
+        }
 
-        doEndCall(call!.uuid)
+        doEndCall(call.uuid)
         return kErrorCodeEOK;
     }
 
-    public func cxActionEndCall(_ callKit_callUUID:UUID) -> Int32 {
-        let callIdx = _callsList.firstIndex(where: {$0.uuid == callKit_callUUID})
-        if(callIdx == nil) { return SiprixCxProvider.kECallNotFound }
+    public func cxActionEndCall(_ callKit_callUUID:UUID, reason: Int) -> Int32 {
+        guard let callIdx = _callsList.firstIndex(where: {$0.uuid == callKit_callUUID}) else {
+           return SiprixCxProvider.kECallNotFound
+        }
 
-        doEndCall(callKit_callUUID)
-        _callsList.remove(at:callIdx!)
+        let call = self._callsList[callIdx]
+        if(call.id == kInvalidId) {
+            let endReason = CXCallEndedReason(rawValue: reason) ?? .failed
+            _siprixModule.writeLog("cxActionEndCall uuid:\(callKit_callUUID) reason:\(reason) SIP hasn't received yet")
+            _cxProvider.reportCall(with:call.uuid, endedAt: nil, reason: endReason)
+            _callsList.remove(at:callIdx)
+        }else{
+            doEndCall(call.uuid)
+        }
         return kErrorCodeEOK
     }
 
@@ -2271,7 +2315,6 @@ class SiprixCxProvider : NSObject, CXProviderDelegate {
 
         let action = CXEndCallAction(call: callUUID)
         let transaction = CXTransaction(action: action)
-        
         _cxCallCtrl.request(transaction) { error in self.printResult("CXEndCall", err:error) }
     } 
 
@@ -2348,24 +2391,24 @@ class SiprixCxProvider : NSObject, CXProviderDelegate {
     }
     
     func provider(_: CXProvider, perform action: CXEndCallAction) {
-        guard let call = getCallByUUID(action.callUUID) else {
+        guard let callIdx = _callsList.firstIndex(where: {$0.uuid == action.callUUID}) else {
             _siprixModule.writeLog("CxProvider: CXEndCall uuid:\(action.callUUID) not found")
             action.fail()
             return
         }
-        
-        call.cxEndAction = action
 
+        let call = self._callsList[callIdx]
         if(call.id == kInvalidId) {
-            call.rejectedByCallKit = true
             _siprixModule.writeLog("CxProvider: CXEndCall uuid:\(action.callUUID) SIP hasn't received yet")
-        }
-        else {
+            _callsList.remove(at:callIdx)
+            action.fulfill()
+        }else{
             _siprixModule.writeLog("CxProvider: CXEndCall uuid:\(action.callUUID) callId:\(call.id)")
+            call.cxEndAction = action
             proceedCxEndAction(call)
         }
     }
-    
+
     func provider(_: CXProvider, perform action: CXAnswerCallAction) {
         guard let call = getCallByUUID(action.callUUID) else {
             _siprixModule.writeLog("CxProvider: CXAnswer uuid:\(action.callUUID) not found")
@@ -2378,6 +2421,7 @@ class SiprixCxProvider : NSObject, CXProviderDelegate {
         
         if (call.id == kInvalidId) {
             _siprixModule.writeLog("CxProvider: CXAnswer uuid:\(action.callUUID) SIP hasn't received yet")
+            _eventHandler.onCallKitAnswered(action.callUUID)
         }else{
             _siprixModule.writeLog("CxProvider: CXAnswer uuid:\(action.callUUID) callId:\(call.id)")
             proceedCxAnswerAction(call)
@@ -2478,11 +2522,10 @@ class SiprixCxProvider : NSObject, CXProviderDelegate {
         public var isHeld : Bool = false
         public var connectedSuccessfully = false
         public var answeredByCallKit = false
-        public var rejectedByCallKit = false
         public var endedByLocalSide = false
         public var micMuted = false
         public var fromTo : String
-        
+
         public var cxAnswerAction : CXAnswerCallAction?
         public var cxEndAction : CXEndCallAction?
 
