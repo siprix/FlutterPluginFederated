@@ -115,6 +115,7 @@ abstract class SiprixVoipSdkPlatform extends PlatformInterface {
   static const String kOnCallUpdated      = 'OnCallUpdated';
   static const String kOnCallHeld         = 'OnCallHeld';
   static const String kOnCallKitMuted     = 'OnCallKitMuted';
+  static const String kOnCallKitAnswered  = 'OnCallKitAnswered';
   static const String kOnCallsSyncState   = 'OnCallsSyncState';
 
   static const String kOnMessageSentState = 'OnMessageSentState';
@@ -517,10 +518,10 @@ abstract class SiprixVoipSdkPlatform extends PlatformInterface {
     return null;
   }
 
-  Future<void>? endCallKitCall(String callkit_CallUUID) {
+  Future<void>? endCallKitCall(String callkit_CallUUID, int reason) {
     if(Platform.isIOS) {
-      return _methodChannel.invokeMethod<String>(kMethodDvcEndCallKitCall, 
-         {kArgCallKitUuid:callkit_CallUUID});
+      return _methodChannel.invokeMethod<String>(kMethodDvcEndCallKitCall,
+         {kArgCallKitUuid:callkit_CallUUID, 'reason':reason});
     }
     return null;
   }

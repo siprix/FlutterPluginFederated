@@ -1,3 +1,8 @@
+## 1.0.16
+- Added new event 'OnCallKitAnswered'
+- Added argument 'reason' to 'endCallKitCall';
+  //2026.11.27
+
 ## 1.0.15
 - Added new method 'overrideRingtone'
   //2026.10.12
