@@ -906,6 +906,7 @@ class SiprixVoipSdkPlugin: FlutterPlugin,
     (args["useDnsSrv"] as? Boolean)?.let          { iniData.setUseDnsSrv(it) }
     (args["useProximity"] as? Boolean)?.let       { iniData.setUseProximity(it) }
     (args["dnsServers"] as? String)?.let          { iniData.addDnsServer(it) }
+    (args["extApmModule"] as? String)?.let        { iniData.setExtApmModule(it) }
     (args["recordStereo"] as? Boolean)?.let       { iniData.setRecordStereo(it) }
     (args["enableVideoCall"] as? Boolean)?.let    { iniData.setEnableVideoCall(it) }
     (args["transpForceIPv4"] as? Boolean)?.let    { iniData.setTranspForceIPv4(it) }
@@ -1003,6 +1004,9 @@ class SiprixVoipSdkPlugin: FlutterPlugin,
     (args["turnServer"] as? String)?.let { accData.setTurnServer(it) }
     (args["turnUser"] as? String)?.let { accData.setTurnUser(it) }
     (args["turnPassword"] as? String)?.let { accData.setTurnPassword(it) }
+
+    (args["mimeSubType"] as? String)?.let { accData.setMimeSubtype(it) }
+    (args["body"] as? String)?.let { accData.setBody(it) }
 
     (args["xheaders"] as? HashMap<String, Any?>?)?.let {
       for ((hdrName, hdrVal) in it) {
