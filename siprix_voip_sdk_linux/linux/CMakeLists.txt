@@ -46,14 +46,10 @@ target_link_libraries(${PLUGIN_NAME} PRIVATE PkgConfig::GTK)
 
 set (SIPRIX_FRAMEWORK_LIB "${CMAKE_CURRENT_SOURCE_DIR}/siprix.framework/lib")
 
-target_link_libraries(${PLUGIN_NAME} PRIVATE ${SIPRIX_FRAMEWORK_LIB}/libsiprix.so)
-target_link_libraries(${PLUGIN_NAME} PRIVATE ${SIPRIX_FRAMEWORK_LIB}/libsiprixMedia.so)
+target_link_directories(${PLUGIN_NAME} PRIVATE "${SIPRIX_FRAMEWORK_LIB}")
+target_link_libraries(${PLUGIN_NAME} PRIVATE siprix siprixMedia)
 
-if (CMAKE_BUILD_TYPE STREQUAL "Debug")
-  set_target_properties(${PLUGIN_NAME} PROPERTIES BUILD_RPATH "${SIPRIX_FRAMEWORK_LIB}")
-else()
-  set_target_properties(${PLUGIN_NAME} PROPERTIES BUILD_RPATH "$ORIGIN")
-endif()
+set_target_properties(${PLUGIN_NAME} PROPERTIES BUILD_RPATH "$ORIGIN")
 
 # List of absolute paths to libraries that should be bundled with the plugin.
 # This list could contain prebuilt libraries, or libraries created by an

@@ -447,6 +447,10 @@ static FlMethodResponse* handleModuleInitialize(FlValue* args, SiprixVoipSdkPlug
     if (val != nullptr && fl_value_get_type(val) == FL_VALUE_TYPE_BOOL)
       Siprix::Ini_SetVUmeterEnabled(iniData, fl_value_get_bool(val));
 
+    val = fl_value_lookup_string(args, "extApmModule");
+    if (val != nullptr && fl_value_get_type(val) == FL_VALUE_TYPE_STRING)
+      Siprix::Ini_SetExtApmModule(iniData, fl_value_get_string(val));
+
     //Initialize
     const Siprix::ErrorCode err = Siprix::Module_Initialize(self->module_, iniData);
 
@@ -628,6 +632,14 @@ Siprix::AccData* parseAccData(FlValue* args)
     val = fl_value_lookup_string(args, "turnPassword");
     if (val != nullptr && fl_value_get_type(val) == FL_VALUE_TYPE_STRING)
         Acc_SetTurnPassword(accData, fl_value_get_string(val));
+
+    val = fl_value_lookup_string(args, "mimeSubType");
+    if (val != nullptr && fl_value_get_type(val) == FL_VALUE_TYPE_STRING)
+        Acc_SetMimeSubtype(accData, fl_value_get_string(val));
+
+    val = fl_value_lookup_string(args, "body");
+    if (val != nullptr && fl_value_get_type(val) == FL_VALUE_TYPE_STRING)
+        Acc_SetBody(accData, fl_value_get_string(val));
 
     val = fl_value_lookup_string(args, "xheaders");
     if (val != nullptr && fl_value_get_type(val) == FL_VALUE_TYPE_MAP) {
