@@ -2139,8 +2139,8 @@ class SiprixCxProvider : NSObject, CXProviderDelegate {
     func proceedCxEndAction(_ call: CallModel) {
         var err = kErrorCodeEOK
         if(call.isIncoming && !call.connectedSuccessfully) {
-            err = _siprixModule.callReject(Int32(call.id), statusCode:486) }
-        else {
+            err = _siprixModule.callReject(Int32(call.id), statusCode:486)
+        } else {
             call.endedByLocalSide = true
             err = _siprixModule.callBye(Int32(call.id))
         }
@@ -2299,10 +2299,9 @@ class SiprixCxProvider : NSObject, CXProviderDelegate {
         }
 
         let call = self._callsList[callIdx]
-        if(call.id == kInvalidId) {
-            let endReason = CXCallEndedReason(rawValue: reason) ?? .failed
+        if((call.id == kInvalidId) && (reason >= 1 && reason <= 5)) {
             _siprixModule.writeLog("cxActionEndCall uuid:\(callKit_callUUID) reason:\(reason) SIP hasn't received yet")
-            _cxProvider.reportCall(with:call.uuid, endedAt: nil, reason: endReason)
+            _cxProvider.reportCall(with:call.uuid, endedAt: nil, reason: CXCallEndedReason(rawValue: reason)!)
             _callsList.remove(at:callIdx)
         }else{
             doEndCall(call.uuid)

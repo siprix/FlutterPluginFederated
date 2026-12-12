@@ -1,3 +1,14 @@
+## 1.1.8
+ - Fixed potential crash on cleanup or refresh subscriptions
+   //2026.12.12
+
+## 1.1.7
+ - Added ability to delete subscriptions which belongs to the account which is deleting
+ - Fixed potential crash on updating subscriptions when app wakeups 
+ - iOS: Modified H264 (set level_idc = 31; same for all devices, unified with MacOS)
+ - iOS: Modified default reason of 'EndCallKitCall' ('endedLocally' - ends call using CXEndCallAction, other reason using reportCall)
+   //2026.12.11
+
 ## 1.1.6
  - Fixed potential crash on handling multiple offers with SDP
  - Fixed bug with destroying registration by F timer after transport has been re-created
