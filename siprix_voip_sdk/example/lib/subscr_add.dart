@@ -20,6 +20,7 @@ class SubscrAddPage extends StatefulWidget {
 class _SubscrAddPageState extends State<SubscrAddPage> {
   final _formKey = GlobalKey<FormState>();
   final AppBlfSubscrModel _subscr = AppBlfSubscrModel("", 0);
+  //final AppMwiSubscrModel _subscr = AppMwiSubscrModel("", 0);
   String _errText="";
 
   @override

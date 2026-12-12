@@ -3,7 +3,7 @@
 import 'dart:collection';
 
 import 'package:siprix_voip_sdk_platform_interface/siprix_voip_sdk_platform_interface.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'siprix_voip_sdk.dart';

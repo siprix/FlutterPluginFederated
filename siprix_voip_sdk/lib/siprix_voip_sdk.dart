@@ -155,7 +155,7 @@ abstract interface class IAccountsModel {
 }
 
 enum CxCallEndedReason {
-  failed(1), remoteEnded(2), unanswered(3), answeredElsewhere(4), declinedElsewhere(5);
+  endedLocally(0), failed(1), remoteEnded(2), unanswered(3), answeredElsewhere(4), declinedElsewhere(5);
   final int value;
   const CxCallEndedReason(this.value);
 }
@@ -629,7 +629,7 @@ class SiprixVoipSdk {
   }
 
   ///End CallKit call specified by its UUID (Allowed to use only when missed SIP signalling for that call)
-  Future<void>? endCallKitCall(String callkit_CallUUID, [CxCallEndedReason reason = CxCallEndedReason.failed]) {
+  Future<void>? endCallKitCall(String callkit_CallUUID, [CxCallEndedReason reason = CxCallEndedReason.endedLocally]) {
     return _platform.endCallKitCall(callkit_CallUUID, reason.value);
   }
 

@@ -41,6 +41,22 @@ class AppBlfSubscrModel extends SubscriptionModel {
   }
 }
 
+////////////////////////////////////////////////////////////////////////////////////////
+//AppMwiSubscrModel
+
+class AppMwiSubscrModel extends SubscriptionModel {
+  AppMwiSubscrModel(String ext, int accId) :
+    super(toExt:ext, fromAccId:accId, mimeSubType:"simple-message-summary", eventType:"message-summary");
+
+  AppMwiSubscrModel.fromJson(super.jsonMap) : super.fromJson();
+
+  @override
+  void onSubscrStateChanged(SubscriptionState s, String resp) {
+    //Parse 'response' (contains XML body received in NOTIFY request)
+    // and use parsed attributes for UI rendering
+    notifyListeners();
+  }
+}
 
 SubscriptionModel createSubscrFromJson(Map<String, dynamic> jsonMap) {
   switch(jsonMap["runtimeType"]) {
