@@ -137,6 +137,7 @@ class AppCallsModel extends CallsModel {
         CallMatcher cm = _callMatchers[i];
         if((cm.sip_CallId==0) && now.difference(cm.timestamp) > kEndCallDelay) {
           SiprixVoipSdk().endCallKitCall(cm.callkit_CallUUID);
+          _logs?.print('endCallKitCall ${cm.callkit_CallUUID}');
           _callMatchers.removeAt(i);
         }
       }

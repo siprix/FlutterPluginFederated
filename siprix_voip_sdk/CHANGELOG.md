@@ -1,3 +1,13 @@
+## 1.1.9
+ - Fixed bug with switching playback-ringer devices
+ - Modified 'Dvc_SetPlayoutDevice' to don't toggle device when ringtone is playing
+ - Modified 'Account_Update' to trigger brand new REGISTER request, which includes account changes
+ - Updated internal 'makeNetworksSwitch' to prevent sending multiple REGISTER requests
+ - Fixed handling account's option 'RegRetryTime'
+ - iOS: Fixed refreshing registration when app become active or received push during a call
+ - iOS: Modified method 'unInitialize', now it ends all CallKit calls and stops receving push notif
+   //2026.12.30
+
 ## 1.1.8
  - Fixed potential crash on cleanup or refresh subscriptions
    //2026.12.12

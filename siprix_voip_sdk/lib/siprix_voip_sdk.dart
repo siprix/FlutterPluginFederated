@@ -292,7 +292,7 @@ class SiprixVoipSdk {
   }
 
   /// UnInitialize siprix module
-  void unInitialize(ILogsModel? logsModel) async {
+  void unInitialize([ILogsModel? logsModel]) async {
     try {
       await _platform.unInitialize();
       logsModel?.print('Siprix module uninitialized');
