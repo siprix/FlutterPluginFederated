@@ -991,6 +991,14 @@ public class SiprixVoipSdkPlugin: NSObject, FlutterPlugin {
     }
 
     func handleModuleUnInitialize(_ args : ArgsMap, result: @escaping FlutterResult) {
+        _callKitProvider?.endAllCalls()
+        _callKitProvider = nil
+
+        _pushKitProvider?.setCallKitProvider(nil)
+        _pushKitProvider = nil
+
+        _eventHandler.configure(nil, pushKitProvider:nil)
+
         let err = _siprixModule.unInitialize()
         _initialized = false
         sendResult(err, result:result)
@@ -1889,24 +1897,30 @@ public class SiprixVoipSdkPlugin: NSObject, FlutterPlugin {
 class SiprixPushRegistry : NSObject, PKPushRegistryDelegate {
     static let shared = SiprixPushRegistry()
     private var _callKitProvider : SiprixCxProvider?
-    private let _registry: PKPushRegistry
+    private var _registry: PKPushRegistry?
     private var _token: String?
 
     private override init() {
-        _registry = PKPushRegistry(queue: .main)
         super.init()
-        
-        _registry.delegate = self
-        _registry.desiredPushTypes = [.voIP]
     }
 
     public func setCallKitProvider(_ callKitProvider : SiprixCxProvider?) {
         _callKitProvider = callKitProvider
+        if(callKitProvider == nil) {
+            _registry?.desiredPushTypes = nil
+            _registry?.delegate = nil
+            _registry = nil
+        }else{
+            let newreg = PKPushRegistry(queue: .main)
+            newreg.delegate = self
+            newreg.desiredPushTypes = [.voIP]
+            _registry = newreg
+        }
     }
 
     public func getToken() -> String? {
         if(_token == nil) {
-            let data = _registry.pushToken(for: .voIP)
+            let data = _registry?.pushToken(for: .voIP)
             _token = (data != nil) ? format(data!) : nil
         }
         return _token
@@ -1927,7 +1941,7 @@ class SiprixPushRegistry : NSObject, PKPushRegistryDelegate {
             _token = nil
         }
     }
-           
+
     public func pushRegistry(_ registry: PKPushRegistry, didReceiveIncomingPushWith payload:
                                 PKPushPayload, for type: PKPushType, completion: @escaping () -> Void) {
         if(type == .voIP) {
@@ -1972,18 +1986,28 @@ class SiprixCxProvider : NSObject, CXProviderDelegate {
     
         _siprixModule.writeLog("CxProvider: created")
     }
-        
+
+    func endAllCalls() {
+        _callsList.forEach { call in
+            call.cxEndAction?.fulfill()
+            call.cxEndAction = nil
+            _cxProvider.reportCall(with:call.uuid, endedAt: nil, reason: .remoteEnded)
+        }
+        _callsList.removeAll()
+        _cxProvider.invalidate()
+    }
+
     //--------------------------------------------------------
     //Event handlers
     
     func containsCall(_ callId: Int) -> Bool {
         return _callsList.contains(where: {$0.id == callId})
     }
-        
+
     func contains2Calls() ->Bool {
         return (_callsList.count > 1)
     }
-        
+
     func onSipProceeding(_ callId: Int) {
         let call = _callsList.first(where: {$0.id == callId})
         if(call != nil) {
@@ -2081,8 +2105,6 @@ class SiprixCxProvider : NSObject, CXProviderDelegate {
     }
 
     public func onPushIncoming(from:String) -> String {
-        _siprixModule.handleIncomingPush()
-
         let call = CallModel(callId:kInvalidId, withVideo:_reportCallAsVideo, from:from)
         _callsList.append(call)
         
@@ -2109,8 +2131,14 @@ class SiprixCxProvider : NSObject, CXProviderDelegate {
     }
 
     public func didReceiveIncomingPush(_ dictionaryPayload : [AnyHashable : Any]) {
-        _siprixModule.writeLog("CxProvider: didReceiveIncomingPushWith: \(dictionaryPayload)")
+        //Add and report incoming call
         let callKit_callUUID = onPushIncoming(from:getCallerName(dictionaryPayload))
+
+        //Log details and refresh registration
+        _siprixModule.writeLog("CxProvider: didReceiveIncomingPushWith: \(dictionaryPayload)")
+        _siprixModule.handleIncomingPush()
+
+       //Notify app
         _eventHandler.didReceiveIncomingPush(dictionaryPayload, callKit_callUUID:callKit_callUUID)
     }
 
