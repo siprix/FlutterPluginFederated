@@ -1,3 +1,9 @@
+## 1.1.9
+ - Modified 'Account_Update' to trigger brand new REGISTER request, which includes account changes
+ - Updated internal 'makeNetworksSwitch' to prevent sending multiple REGISTER requests
+ - Fixed handling account's option 'RegRetryTime'
+   //2026.12.30
+
 ## 1.1.8
  - Fixed potential crash on cleanup or refresh subscriptions
    //2026.12.12
