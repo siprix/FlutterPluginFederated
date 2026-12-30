@@ -1,3 +1,7 @@
+## 1.1.10
+ - Fixed pubspec.yaml
+   //2026.12.30
+
 ## 1.1.9
  - Fixed bug with switching playback-ringer devices
  - Modified 'Dvc_SetPlayoutDevice' to don't toggle device when ringtone is playing
